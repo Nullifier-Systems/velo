@@ -188,12 +188,17 @@ velo/
 
 ## Documentation
 
-- **[End-to-End Request Flow](docs/request-flow.md)** — Visual sequence diagram
-- **[Architecture Guide](docs/architecture.md)** — System design and trust model
+**📚 [Full Documentation Site →](website/)** (Docusaurus-powered)
+
+**Quick Links:**
+- **[What is Velo?](docs/introduction.md)** — Problem, solution, and ecosystem fit
+- **[How It Works](docs/how-it-works.md)** — Step-by-step flow with diagrams
+- **[For Users](docs/users/sending.md)** — Send cash requests
+- **[For Agents](docs/agents/getting-started.md)** — Become a liquidity provider
+- **[For Developers](docs/development.md)** — Local setup and integration
+- **[Architecture](docs/architecture.md)** — System design and trust model
 - **[Smart Contracts](docs/smart-contracts.md)** — Contract specifications
-- **[API Reference](docs/api.md)** — REST endpoints and authentication
-- **[Development Guide](docs/development.md)** — Local setup walkthrough
-- **[Testing Guide](docs/testing.md)** — Test strategy and load testing
+- **[API Reference](docs/api.md)** — REST endpoints
 - **[Telegram Bot Example](examples/telegram_bot.js)** — Agent integration
 
 ---
