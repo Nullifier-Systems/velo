@@ -1,243 +1,320 @@
-# Velo
+<div align="center">
+
+# 🌊 Velo
+
+**Anonymous cash liquidity on Stellar**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![CI](https://github.com/Nullifier-Systems/velo/actions/workflows/node-ci.yml/badge.svg)](https://github.com/Nullifier-Systems/velo/actions/workflows/node-ci.yml)
+[![Contracts](https://github.com/Nullifier-Systems/velo/actions/workflows/contracts-ci.yml/badge.svg)](https://github.com/Nullifier-Systems/velo/actions/workflows/contracts-ci.yml)
+[![Soroban](https://img.shields.io/badge/Soroban-Protocol%2030-blueviolet)](https://stellar.org/soroban)
+[![Testnet](https://img.shields.io/badge/Testnet-Live-green)](https://github.com/Nullifier-Systems/velo/releases/latest)
 
-Velo is a payment and liquidity platform for privacy-preserving cash access on Stellar. It combines Soroban smart contracts, a lightweight API layer, and a mobile-first experience to make cash-like settlement practical for real-world use cases such as agent-assisted payments, local commerce, and programmable escrow.
+*Bridge the gap between Stellar settlement and real-world cash access*
 
-## Why Velo Exists
+[Live Demo](https://github.com/Nullifier-Systems/velo/releases) • [Documentation](docs/) • [Contributing](CONTRIBUTING.md) • [Community](#community)
 
-Modern digital payments are fast, but they are often brittle for real-world cash interactions. Velo exists to bridge the gap between on-chain settlement and offline or mediated cash flows by providing a transparent, auditable, and extensible framework for escrow, conditional settlement, and payment-backed access.
+</div>
 
-## Problem Statement
+---
 
-Many payment systems assume that both parties are already online, wallet-enabled, and comfortable interacting with a blockchain directly. That expectation breaks down in everyday commerce, agent-mediated workflows, and mobile-first environments where users need a simple path to receive value without compromising security or trust.
+## What is Velo?
 
-Velo addresses this gap with a system that:
+Velo is a **cash liquidity network** that connects people who need cash with local agents who can provide it — settled instantly on Stellar. No wallet required for recipients. No trust required between strangers.
 
-- supports escrow-based conditional settlement,
-- enables payment-backed API access through a simple x402-style flow,
-- provides a mobile claim experience for users who interact via QR or shared links,
-- keeps core settlement logic verifiable on-chain through Soroban contracts.
+### The Problem
 
-## Solution Overview
+**1.4 billion people** globally lack access to basic financial services. Existing crypto payment systems assume:
+- Both parties have wallets and understand blockchain
+- Both parties are online at the same time
+- Both parties are comfortable with on-chain transactions
 
-Velo combines three layers:
+This breaks down for remittances, gig economy payments, aid distribution, and everyday cash commerce in emerging markets.
 
-1. Soroban smart contracts for escrow and atomic-swap primitives.
-2. A TypeScript API layer for orchestration, payment challenge handling, and service access.
-3. A mobile frontend and backend for user-facing claim and retail workflows.
+### The Solution
 
-The platform is designed to be modular so that contributors can improve one part of the stack without threatening the stability of the rest.
+Velo makes crypto-to-cash flows practical through **agent-mediated escrow**:
 
-## Architecture Overview
+1. **Sender** locks USDC in Soroban escrow contract
+2. **Local agent** receives notification and claim link
+3. **Recipient** claims cash in person using QR code (no wallet needed)
+4. **Settlement** happens on Stellar when conditions are met
 
-The system is organized around a simple trust model:
+The escrow is non-custodial, time-limited, and enforced by smart contracts — not by trusting intermediaries.
 
-- buyers lock funds in escrow,
-- sellers or claimants receive funds only when the correct condition is satisfied,
-- the API layer exposes the flow to clients and agents,
-- the mobile experience provides a lightweight path for users to complete or claim transactions.
+## Why Stellar?
 
-For a detailed step-by-step visual sequence of the end-to-end payment and cash request flow, see the [End-to-End Request Flow Diagram](docs/request-flow.md).
+Velo is built on Stellar because the problem demands it:
+
+- **3-5 second settlement** — Cash handoffs can't wait for 10-minute block confirmations
+- **Sub-cent transaction costs** — Micropayments must be economical for $5-50 transactions
+- **Native USDC** — Stablecoin settlement without bridge risk
+- **Soroban smart contracts** — Conditional escrow logic impossible with traditional payment rails
+- **Global accessibility** — No KYC barrier at protocol level, crucial for financial inclusion
+
+This isn't "blockchain because blockchain" — Stellar is the only network that makes agent-mediated cash flows economically viable.
+
+---
+
+## How It Works
 
 ```mermaid
 flowchart LR
-  User[User / Mobile Client] --> Frontend[Mobile Frontend]
-  Frontend --> API[API Layer]
-  API --> Contract[Soroban Escrow Contract]
-  Contract --> Token[Stellar Token / USDC]
-  API --> Backend[Retail Backend]
+  Sender[Sender] -->|1. Lock USDC| Escrow[Soroban Escrow]
+  Escrow -->|2. Notify| Agent[Local Agent]
+  Agent -->|3. Provide Cash| Recipient[Recipient]
+  Recipient -->|4. Scan QR| Mobile[Mobile App]
+  Mobile -->|5. Release Escrow| Escrow
+  Escrow -->|6. Pay Agent| Agent
 ```
+
+### For Senders
+1. Create cash request via API or Telegram bot
+2. Funds lock in Soroban escrow contract
+3. Receive claim link to share with recipient
+
+### For Recipients (No Wallet Needed)
+1. Receive claim link (SMS, QR, messaging app)
+2. Meet local agent in person
+3. Scan QR code to prove identity
+4. Receive cash instantly
+
+### For Agents (Liquidity Providers)
+1. Register and verify identity
+2. Deposit liquidity in supported locations
+3. Receive claim notifications
+4. Hand off cash and release escrow on confirmation
+
+---
 
 ## Key Features
 
-- escrow-based conditional payment settlement,
-- Soroban-powered smart contract primitives,
-- x402-style payment gating for API access,
-- QR-based claim flows for mobile users,
-- shared contract address registry for consistent integration,
-- modular architecture suitable for incremental production rollout.
+✅ **Escrow-Based Settlement** — Non-custodial, time-limited, smart contract enforced  
+✅ **QR Claim Flows** — Recipients need zero blockchain knowledge  
+✅ **Agent Discovery** — Geographic matching with reputation system  
+✅ **x402 Payment Gating** — Programmatic API access via escrow  
+✅ **Multi-Language** — English and Spanish localization  
+✅ **Privacy-First Architecture** — ZK credential support (planned)
 
 ## Technology Stack
 
-- Rust for Soroban contracts
-- TypeScript for API and shared packages
-- Fastify for service APIs
-- React + Vite for the mobile frontend
-- TurboRepo for workspace orchestration
-- Managed Redis for distributed trade-chat state and Pub/Sub
-- Stellar / Soroban for settlement infrastructure
+| Layer | Technology |
+|-------|------------|
+| **Smart Contracts** | Rust, Soroban SDK v30, Protocol 30 |
+| **API Layer** | TypeScript, Fastify, PostgreSQL, Redis |
+| **Mobile Frontend** | React, Vite, TypeScript |
+| **Settlement** | Stellar network, USDC |
+| **Localization** | i18next (English, Spanish) |
+| **Infrastructure** | TurboRepo monorepo, GitHub Actions CI/CD |
 
-## Soroban Smart Contracts
+---
 
-The contracts in this repository currently focus on escrow and HTLC-style primitives that make conditional settlement possible. The escrow contract locks funds from a buyer until a release condition is satisfied or a refund condition is reached.
-
-### Deployed Escrow Contract Addresses
-
-The repository keeps escrow contract addresses in the shared registry under [packages/shared/src/index.ts](packages/shared/src/index.ts). The current documented testnet deployment is:
-
-- Testnet escrow: `CBJQHRGVAHLN5ZEIAIEBMR63Y2HVHUDZPRE6ZFULBS7LE756AT5ZIAGG`
-
-The mainnet escrow address remains unset until a production deployment is finalized. This separation makes it clear which network a client or integrator should target when interacting with the escrow flow.
-
-## Zero-Knowledge Infrastructure
-
-Velo is also structured around privacy-preserving identity and credential concepts. While the current repository primarily exposes the core payment and escrow workflow, the architecture anticipates future integration with zero-knowledge credential verification and nullifier-based privacy primitives.
-
-## API Overview
-
-The API layer provides the integration surface for clients and agents. It exposes routes for:
-
-- service discovery,
-- cash request orchestration,
-- payment challenge responses,
-- reputation and provider discovery concepts.
-
-### Agent Integration & Worked Examples
-
-Velo is designed for direct consumption by autonomous AI agents, Telegram bots, and automated client applications. Agents interact with the API layer to discover local liquidity providers, lock cash requests in Soroban escrow, and receive a user-facing claim link.
-
-For a complete end-to-end worked example, see [examples/telegram_bot.js](examples/telegram_bot.js). This minimal runnable Telegram bot script demonstrates how an agent can:
-1. Query available cash providers via `GET /api/v1/cash/agents`
-2. Create an escrow cash request via `POST /api/v1/cash/request`
-3. Retrieve and present the resulting `claim_url` to the end user
-
-## Mobile Application
-
-The mobile experience is intentionally lightweight and QR-centric. It allows a user to claim or complete a payment flow without requiring a full wallet-native experience at the first step.
-
-## Provider Identity Verification
-
-Provider onboarding uses a lightweight manual-review workflow rather than a full KYC service:
-
-1. `POST /api/v1/provider/register` creates the provider with verification status `pending`.
-2. The registration UI immediately uploads one private identity-document image to `POST /api/v1/provider/verification-document`. JPEG, PNG, and WebP files up to 5 MB are accepted and checked against their file signatures.
-3. An operator authenticated with `x-admin-api-key` reviews submissions through `GET /api/v1/admin/providers/verifications`, retrieves a private document through `GET /api/v1/admin/providers/:providerId/verifications/:documentId`, and records a decision with `POST /api/v1/admin/providers/:id/verification` using `{"status":"approved"}` or `{"status":"rejected"}`.
-
-The states are `pending` (awaiting review), `approved` (eligible for public directory and default cash matching), and `rejected` (not eligible; a new document submission returns the provider to `pending`). Verification documents are never returned by public provider APIs. Deployments using PostgreSQL must apply migration `007_add_provider_verification.sql`; operators should restrict database and admin-endpoint access because uploaded identity images are sensitive.
-
-## Installation
+## Quick Start
 
 ### Prerequisites
+- Node.js 20+
+- Rust toolchain with `wasm32-unknown-unknown` target
+- Stellar CLI or Soroban CLI
+- Funded Stellar testnet account
 
-- Node.js 20 or newer
-- npm 10 or newer
-- Rust toolchain
-- wasm target: `wasm32v1-none`
-- Soroban CLI or Stellar CLI
-- A funded Stellar testnet account
-
-### Bootstrap
+### Installation
 
 ```bash
+# Clone the repository
 git clone https://github.com/Nullifier-Systems/velo.git
 cd velo
+
+# Install dependencies
 npm install
+
+# Copy environment files
 cp apps/api/.env.example apps/api/.env
 cp mobile/backend/.env.example mobile/backend/.env
-```
 
-For the full ordered local setup walkthrough, including the Rust and Soroban prerequisites plus the Windows-specific gotchas, see [docs/development.md](docs/development.md).
-
-## Local Development
-
-Run the workspace using TurboRepo:
-
-```bash
+# Run everything (API + frontend + backend)
 npm run dev
 ```
 
-Run individual services:
+### Try It Out
 
+**Run the Telegram Bot Example:**
 ```bash
-npm run dev:api
-npm run dev:backend
-npm run dev:frontend
+node examples/telegram_bot.js
 ```
 
-### Distributed WebSocket chat
-
-Trade chat requires a Redis-compatible managed service in deployed environments. Set `REDIS_URL` to its connection URL and set `CHAT_CAPABILITY_SECRET` to at least 32 random characters. Optional settings are `CHAT_CAPABILITY_TTL_SECONDS` (default `3600`) and `CHAT_HEARTBEAT_INTERVAL_MS` (default `30000`). Local development falls back to process-local state when `REDIS_URL` is absent; that fallback is not suitable for multi-instance deployments.
-
-The backend issues a short-lived capability bound to one `{tradeId, participant}` pair through the existing buyer claim and seller dashboard flows. The client presents it during the WebSocket handshake. The server verifies its signature and expiry, loads shared trade membership from Redis, and admits only the recorded buyer or seller. HTTP chat history and encryption-key routes require the same token as a Bearer credential.
-
-Each API instance subscribes to a Redis channel only while it owns connections for that trade. Ciphertext is persisted before publication, so clients reconnect with the last received message ID and replay anything missed. Server heartbeat pings remove dropped connections, while clients reconnect with bounded exponential backoff. Serverless deployments must support WebSocket upgrades and long-lived connections, permit outbound Redis connections, and use the same Redis database and capability secret on every instance.
-
-## Running Tests
-
+**Run Tests:**
 ```bash
-npm run localization:check
 npm run test
 cd contracts && cargo test --workspace
 ```
 
-When adding user-facing text, add matching keys to the English and Spanish
-catalogs under `mobile/frontend/src/i18n/locales/` (or
-`apps/api/src/i18n/locales/` for API messages) and render the text through the
-project's translation helper. `npm run localization:check` mirrors CI and fails
-on unmatched catalog keys or placeholders, unknown translation keys, and newly
-hardcoded frontend text. See [CONTRIBUTING.md](CONTRIBUTING.md#localization) for
-the full contributor workflow.
+**Deploy Contracts (Testnet):**
+See [docs/development.md](docs/development.md) for full deployment guide.
+
+---
+
+## Deployed Contracts
+
+### Testnet
+- **Escrow Contract:** `CBJQHRGVAHLN5ZEIAIEBMR63Y2HVHUDZPRE6ZFULBS7LE756AT5ZIAGG`
+
+### Mainnet
+- **Status:** Pending security audit
+
+Contract addresses are maintained in [packages/shared/src/index.ts](packages/shared/src/index.ts).
+
+---
 
 ## Repository Structure
 
-```text
-apps/
-  api/                API gateway and payment-aware routes
-mobile/
-  frontend/           React/Vite consumer app
-  backend/            retail and matching-service scaffold
-contracts/
-  escrow/             escrow contract
-  atomic-swap/        atomic swap contract scaffold
-  htlc-core/          shared HTLC abstractions
-packages/
-  shared/             shared constants, contract metadata, and types
-docs/                contributor and architecture documentation
+```
+velo/
+├── apps/
+│   └── api/              # Fastify API gateway (payment orchestration, provider matching)
+├── mobile/
+│   ├── frontend/         # React/Vite consumer app (QR claim flows)
+│   └── backend/          # Retail matching service
+├── contracts/
+│   ├── escrow/           # Soroban escrow contract
+│   ├── atomic-swap/      # Atomic swap primitives
+│   └── htlc-core/        # Shared HTLC abstractions
+├── packages/
+│   └── shared/           # Contract metadata, types, constants
+├── docs/                 # Architecture and integration guides
+└── examples/             # Telegram bot, API integration examples
 ```
 
-## Documentation Links
+---
 
-- [docs/request-flow.md](docs/request-flow.md) (End-to-End Request Flow Diagram)
-- [docs/stuck-trades.md](docs/stuck-trades.md) (Stuck hand-off: refund countdown, dispute, operator limits)
-- [docs/architecture.md](docs/architecture.md)
-- [docs/scaling-plan.md](docs/scaling-plan.md) (API Load Testing Benchmark & Architectural Scaling Plan)
-- [docs/smart-contracts.md](docs/smart-contracts.md)
-- [docs/api.md](docs/api.md)
-- [docs/development.md](docs/development.md)
-- [docs/testing.md](docs/testing.md)
-- [examples/telegram_bot.js](examples/telegram_bot.js) (Telegram Bot Agent Worked Example)
+## Documentation
 
-## Security
+- **[End-to-End Request Flow](docs/request-flow.md)** — Visual sequence diagram
+- **[Architecture Guide](docs/architecture.md)** — System design and trust model
+- **[Smart Contracts](docs/smart-contracts.md)** — Contract specifications
+- **[API Reference](docs/api.md)** — REST endpoints and authentication
+- **[Development Guide](docs/development.md)** — Local setup walkthrough
+- **[Testing Guide](docs/testing.md)** — Test strategy and load testing
+- **[Telegram Bot Example](examples/telegram_bot.js)** — Agent integration
 
-Security is a first-class concern. Please review [SECURITY.md](SECURITY.md) before reporting vulnerabilities. Do not open public issues for security-sensitive findings.
+---
 
-## Contributing
+## For Developers
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+### Agent Integration
+Velo is designed for **direct consumption by AI agents, bots, and automated systems**. The [Telegram bot example](examples/telegram_bot.js) demonstrates:
+1. Query available cash providers: `GET /api/v1/cash/agents`
+2. Create escrow request: `POST /api/v1/cash/request`
+3. Present claim URL to end user
+
+### API-First Design
+Every flow is exposed via REST API with OpenAPI documentation (see [openapi.json](apps/api/openapi.json)).
+
+### x402 Payment Gating
+Payment-backed API access pattern — services can require escrow deposit before granting access.
+
+---
+
+## Maintainers
+
+| Name | Role | Contact |
+|------|------|---------|
+| **Nullifier Systems** | Core Team | [GitHub](https://github.com/Nullifier-Systems) |
+
+**Need help?** Open an issue or join our community channels.
+
+---
+
+## Community
+
+- **GitHub Discussions:** [Start a discussion](https://github.com/Nullifier-Systems/velo/discussions)
+- **Issues:** [Report bugs or request features](https://github.com/Nullifier-Systems/velo/issues)
+- **Contributing:** [Read our contributing guide](CONTRIBUTING.md)
+
+We welcome contributions from developers, designers, and financial inclusion advocates.
+
+---
 
 ## Roadmap
 
-The near-term roadmap focuses on hardening the escrow flow, improving contract coverage, documenting the payment integration path, and expanding the mobile claim experience.
+### ✅ Current (v0.1.0)
+- Escrow contract with timeout/refund
+- Agent provider registry
+- Mobile claim flows
+- x402 payment gating
+- Multi-language support
 
-## Frequently Asked Questions
+### 🚧 In Progress
+- Load testing and performance optimization
+- Enhanced dispute resolution
+- Geographic provider matching improvements
 
-### Is Velo production-ready?
+### 🔮 Planned
+- Zero-knowledge credential verification
+- Mainnet deployment (post-audit)
+- Cross-border remittance partnerships
+- Mobile-first agent onboarding
 
-Velo is an actively evolving platform. The core contracts and integrations are present, but contributors should expect some areas to remain in active development.
+See [GitHub Issues](https://github.com/Nullifier-Systems/velo/issues) for detailed roadmap and contribution opportunities.
 
-### Is the repository open source?
+---
 
-Yes. Velo is released under the [Apache License 2.0](LICENSE) and is intended for open collaboration and public review.
+## Security
 
-### Where should I start?
+🔒 **Security is critical.** Please review [SECURITY.md](SECURITY.md) before reporting vulnerabilities.
 
-A good entry point is the escrow contract, the API routes, and the mobile claim experience.
+**Do not open public issues for security findings.** Use GitHub's private security reporting.
+
+---
+
+## Contributing
+
+We welcome contributions! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting PRs.
+
+### How to Contribute
+1. Fork the repository
+2. Create a feature branch (`feat/your-feature`)
+3. Make changes with clear commits
+4. Run tests: `npm run test && npm run localization:check`
+5. Open a pull request
+
+### Good First Issues
+Look for issues labeled `good-first-issue` or `help-wanted` to get started.
+
+---
+
+## Contributors
+
+<a href="https://github.com/Nullifier-Systems/velo/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Nullifier-Systems/velo" alt="Contributors" />
+</a>
+
+Made with [contrib.rocks](https://contrib.rocks).
+
+---
 
 ## License
 
-This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
+This project is licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) for details.
+
+---
 
 ## Acknowledgements
 
-Velo builds on the work of the Stellar, Soroban, Fastify, React, and Rust ecosystems. It is maintained by Nullifier Systems and the wider contributor community.
+Velo builds on the work of:
+- **Stellar Development Foundation** — Blockchain infrastructure
+- **Soroban** — Smart contract platform
+- **Fastify** — High-performance Node.js framework
+- **React** — UI framework
+- **Rust Community** — Smart contract tooling
+
+Special thanks to the Stellar developer community and the Drips Wave program for supporting open-source development.
+
+---
+
+<div align="center">
+
+**[⬆ back to top](#-velo)**
+
+Built with ❤️ by [Nullifier Systems](https://github.com/Nullifier-Systems)
+
+</div>
